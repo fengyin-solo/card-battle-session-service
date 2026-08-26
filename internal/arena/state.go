@@ -14,9 +14,16 @@ func NewSegmentCache() *SegmentCache {
 	return &SegmentCache{segments: make(map[string]Segment)}
 }
 
+// Put stores a segment unless a newer or equal-version segment is already
+// cached for the match. A strictly older write (Version < cached Version) is
+// rejected so that a delayed callback from an earlier processing round cannot
+// regress an already-terminal state. Returns true when the write was accepted.
 func (c *SegmentCache) Put(segment Segment) bool {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if existing, ok := c.segments[segment.MatchID]; ok && segment.Version < existing.Version {
+		return false
+	}
 	c.segments[segment.MatchID] = CloneSegment(segment)
 	return true
 }

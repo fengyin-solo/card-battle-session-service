@@ -46,7 +46,6 @@ func (s *Service) QueueReplayExport(queue *arena.ExportQueue, segments []arena.S
 }
 
 func (s *Service) ApplyReplayState(cache *arena.SegmentCache, segment arena.Segment) bool {
-	segment.Version = 0
 	return cache.Put(arena.CloneSegment(segment))
 }
 
