@@ -50,7 +50,14 @@ func RunRetries(ctx context.Context, maxAttempts int, operation func(context.Con
 	}
 	var lastErr error
 	for attempt := 0; attempt < maxAttempts; attempt++ {
-		lastErr = operation(context.Background())
+		// Honor cancellation between attempts so a canceled request stops
+		// publishing immediately instead of driving through every attempt.
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		default:
+		}
+		lastErr = operation(ctx)
 		if lastErr == nil || !IsTemporary(lastErr) {
 			return lastErr
 		}

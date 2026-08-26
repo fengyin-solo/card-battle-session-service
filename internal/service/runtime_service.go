@@ -24,7 +24,7 @@ func (s *Service) CollectReplay(ctx context.Context, source arena.Source, matchI
 }
 
 func (s *Service) PublishReplay(ctx context.Context, publisher arena.Publisher, eventID string, segment arena.Segment, maxAttempts int) error {
-	return arena.RunRetries(context.Background(), maxAttempts, func(callCtx context.Context) error {
+	return arena.RunRetries(ctx, maxAttempts, func(callCtx context.Context) error {
 		return publisher.Publish(callCtx, eventID, arena.CloneSegment(segment))
 	})
 }
