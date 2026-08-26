@@ -17,10 +17,12 @@ func CloneSegments(segments []Segment) []Segment {
 	return cloned
 }
 
+// Enqueue 存放入队那一刻的 segments 快照。调用方随后复用或改写原切片
+// 不会影响队列里已排入的内容，避免相邻请求复用同一批缓冲区导致串数据。
 func (q *ExportQueue) Enqueue(segments []Segment) {
 	q.mu.Lock()
 	defer q.mu.Unlock()
-	q.pending = append(q.pending, segments)
+	q.pending = append(q.pending, CloneSegments(segments))
 }
 
 func (q *ExportQueue) Drain() [][]Segment {
