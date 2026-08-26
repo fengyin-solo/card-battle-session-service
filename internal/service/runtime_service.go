@@ -49,11 +49,13 @@ func (s *Service) ApplyReplayState(cache *arena.SegmentCache, segment arena.Segm
 	return cache.Put(arena.CloneSegment(segment))
 }
 
+// DispatchEnvelope stamps the envelope with the current match's identity
+// (matchID and player) at acquisition time and delivers a detached snapshot
+// to the consumer. Player is passed straight through to Acquire — never
+// filled in only-when-empty — so each match's player is isolated from the
+// previous match that recycled the same pooled envelope.
 func (s *Service) DispatchEnvelope(pool *arena.EnvelopePool, matchID, player string, payload []byte, consume func(arena.Envelope)) {
-	envelope := pool.Acquire(matchID, "", payload)
-	if envelope.Player == "" {
-		envelope.Player = player
-	}
+	envelope := pool.Acquire(matchID, player, payload)
 	snapshot := pool.Snapshot(envelope)
 	pool.Release(envelope)
 	consume(snapshot)
